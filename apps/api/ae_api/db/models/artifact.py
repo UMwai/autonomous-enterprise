@@ -34,6 +34,11 @@ class Artifact(Base):
         ForeignKey("projects.id", ondelete="CASCADE"),
         nullable=False,
     )
+    run_id: Mapped[str | None] = mapped_column(
+        ForeignKey("runs.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     artifact_type: Mapped[ArtifactType] = mapped_column(String(50), nullable=False)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
