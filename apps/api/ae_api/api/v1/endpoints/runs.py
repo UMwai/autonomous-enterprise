@@ -3,8 +3,8 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field
-from sqlalchemy import select
+from pydantic import BaseModel, Field, ConfigDict
+from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ae_api.db.session import get_session
@@ -27,8 +27,7 @@ class RunResponse(BaseModel):
     created_at: str
     updated_at: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class RunListResponse(BaseModel):
@@ -67,8 +66,9 @@ async def list_runs(
         query = query.where(Run.status == status)
 
     # Get total count
-    count_result = await session.execute(query)
-    total = len(count_result.scalars().all())
+    count_query = query.with_only_columns(func.count()).order_by(None)
+    count_result = await session.execute(count_query)
+    total = count_result.scalar()
 
     # Apply pagination
     query = query.offset((page - 1) * page_size).limit(page_size)
