@@ -3,12 +3,12 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field
-from sqlalchemy import select
+from pydantic import BaseModel
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ae_api.db.session import get_session
 from ae_api.db.models import Run, RunStatus, RunType
+from ae_api.db.session import get_session
 
 router = APIRouter()
 
@@ -67,8 +67,10 @@ async def list_runs(
         query = query.where(Run.status == status)
 
     # Get total count
-    count_result = await session.execute(query)
-    total = len(count_result.scalars().all())
+    # Optimization: Use count(*) instead of fetching all rows
+    count_query = select(func.count()).select_from(query.subquery())
+    count_result = await session.execute(count_query)
+    total = count_result.scalar_one()
 
     # Apply pagination
     query = query.offset((page - 1) * page_size).limit(page_size)
