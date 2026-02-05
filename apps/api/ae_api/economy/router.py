@@ -7,9 +7,10 @@ from typing import TYPE_CHECKING
 from pydantic import BaseModel, Field
 
 from ae_api.config import Settings
+from ae_api.economy.classifier import ClassificationResult
 
 if TYPE_CHECKING:
-    from ae_api.economy.classifier import ClassificationResult, SemanticClassifier
+    from ae_api.economy.classifier import SemanticClassifier
 
 
 class ModelTier(str, Enum):
